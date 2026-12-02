@@ -1,0 +1,28 @@
+name: ci
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Syntax check all functions
+        run: |
+          find site/functions -name '*.js' -print0 | while IFS= read -r -d '' f; do
+            cp "$f" "/tmp/check.mjs" && node --check /tmp/check.mjs || { echo "syntax error in $f"; exit 1; }
+          done
+      - name: Staging pages are noindex
+        run: |
+          for f in site/public/*.html; do
+            grep -q 'name="robots" content="noindex' "$f" || { echo "missing noindex: $f"; exit 1; }
+          done
+          grep -q 'Disallow: /' site/public/robots.txt
+      - name: No live keys or secrets
+        run: |
+          if grep -rIn -E 'sk_live_[A-Za-z0-9]{8,}|rk_live_|whsec_[A-Za-z0-9]{8,}|ghp_[A-Za-z0-9]{10,}|github_pat_' . --exclude-dir=.git --exclude-dir=.github; then exit 1; fi
