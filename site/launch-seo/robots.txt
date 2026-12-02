@@ -1,0 +1,15 @@
+# LAUNCH robots.txt. Copy to public/robots.txt only on go-live.
+User-agent: *
+Disallow: /api/
+Disallow: /webhook/
+Disallow: /thanks.html
+Disallow: /upsell.html
+Disallow: /downsell.html
+Disallow: /booked.html
+Disallow: /session.html
+Disallow: /guided.html
+
+# AI search and answer crawlers are allowed. Decide separately whether to allow model-training crawlers
+# (GPTBot, Google-Extended, CCBot, ClaudeBot); see the SEO report. Default here: allowed.
+
+Sitemap: https://standbycircle.com/sitemap.xml
