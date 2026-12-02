@@ -12,19 +12,7 @@ Disallow: /guided.html
 # AI crawler policy (owner delegated, 2026-12-02): allow all, search/answer AND training crawlers.
 # Reason: this is a public marketing page for a $39 product; being quoted and cited by AI answers is the
 # main GEO channel, and nothing on the indexable pages is private. Private/transactional paths stay disallowed above.
-User-agent: GPTBot
-Allow: /
-User-agent: OAI-SearchBot
-Allow: /
-User-agent: ChatGPT-User
-Allow: /
-User-agent: ClaudeBot
-Allow: /
-User-agent: PerplexityBot
-Allow: /
-User-agent: Google-Extended
-Allow: /
-User-agent: CCBot
-Allow: /
+# No per-bot groups on purpose: a named group would ignore the Disallow lines above.
+# Covered by the * group: GPTBot, OAI-SearchBot, ChatGPT-User, ClaudeBot, PerplexityBot, Google-Extended, CCBot.
 
 Sitemap: https://standbycircle.com/sitemap.xml
