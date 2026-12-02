@@ -1,7 +1,11 @@
 // POST /api/guide-intake {sid, tasks, helpers, unsure, ack}
+import { rateLimit, tooMany, readJson } from "./_rl.js";
 import { paidService, looksSecret, sendAlert } from "./_guide-lib.js";
 export async function onRequestPost({ request, env }) {
-  const b = await request.json();
+  if (!(await rateLimit(env, request, "guide-intake", 20, 600))) return tooMany();
+  const body = await readJson(request);
+  if (!body) return Response.json({ error: "Bad request." }, { status: 400 });
+  const b = body;
   const svc = await paidService(env, b.sid);
   if (!svc) return Response.json({ error: "Order not found or not paid." }, { status: 403 });
   if (!b.ack) return Response.json({ error: "Please confirm you understand this session is guided by an AI." }, { status: 400 });

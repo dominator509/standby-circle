@@ -5,9 +5,13 @@ const OFFERS = {
   session: { price: "price_1UgGUPL2vjIEnjI55n1SJZHN", mode: "payment" },
   annual:  { price: "price_1UgGUPL2vjIEnjI5MYYpIwVR", mode: "subscription" },
 };
+import { rateLimit, tooMany, readJson } from "./_rl.js";
 export async function onRequestPost({ request, env }) {
   try {
-    const { offer, preview } = await request.json();
+    if (!(await rateLimit(env, request, "svc-checkout", 15, 600))) return tooMany();
+    const body = await readJson(request);
+    if (!body) return Response.json({ error: "Bad request." }, { status: 400 });
+    const { offer, preview } = body;
     if ((offer === "plan" || offer === "session") && !(env.GUIDED_PREVIEW_KEY && preview === env.GUIDED_PREVIEW_KEY) && env.GUIDED_ENABLED !== "1") return Response.json({ error: "Not available yet." }, { status: 403 });
     const o = OFFERS[offer];
     if (!o) return Response.json({ error: "Unknown offer." }, { status: 400 });

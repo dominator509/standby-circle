@@ -1,7 +1,11 @@
 // POST /api/guide-chat {sid, message} -> {reply}
+import { rateLimit, tooMany, readJson } from "./_rl.js";
 import { paidService, looksSecret, SECRET_REPLY, systemPrompt, MODEL } from "./_guide-lib.js";
 export async function onRequestPost({ request, env }) {
-  const { sid, message } = await request.json();
+  if (!(await rateLimit(env, request, "guide-chat", 80, 600))) return tooMany();
+  const body = await readJson(request);
+  if (!body) return Response.json({ error: "Bad request." }, { status: 400 });
+  const { sid, message } = body;
   const svc = await paidService(env, sid);
   if (!svc) return Response.json({ error: "Order not found or not paid." }, { status: 403 });
   const g = await env.DB.prepare("SELECT * FROM guide WHERE sid=?").bind(sid).first();

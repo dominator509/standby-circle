@@ -16,14 +16,19 @@ async function sync(env, sid) {
   }
   return await env.DB.prepare("SELECT * FROM services WHERE sid=?").bind(sid).first();
 }
+import { rateLimit, tooMany, readJson } from "./_rl.js";
 export async function onRequestGet({ request, env }) {
+  if (!(await rateLimit(env, request, "svc-state", 60, 60))) return tooMany();
   const sid = new URL(request.url).searchParams.get("sid") || "";
   const row = sid && await sync(env, sid);
   if (!row) return Response.json({ error: "Order not found." }, { status: 404 });
   return Response.json({ offer: row.offer, paid: !!row.paid, intake: !!row.intake_at });
 }
 export async function onRequestPost({ request, env }) {
-  const { sid, preferred_times, notes } = await request.json();
+  if (!(await rateLimit(env, request, "svc-intake", 20, 600))) return tooMany();
+  const body = await readJson(request);
+  if (!body) return Response.json({ error: "Bad request." }, { status: 400 });
+  const { sid, preferred_times, notes } = body;
   const row = sid && await sync(env, sid);
   if (!row || !row.paid) return Response.json({ error: "Payment not confirmed." }, { status: 403 });
   if (row.offer === "annual") return Response.json({ error: "No intake needed." }, { status: 400 });

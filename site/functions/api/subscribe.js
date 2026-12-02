@@ -1,13 +1,16 @@
 // POST /api/subscribe {email, hp} -> double opt-in: stores a pending lead and emails a confirm link.
 import { sendMail, canSend, CONSENT_TEXT } from "./_leads-lib.js";
+import { rateLimit, tooMany } from "./_rl.js";
 export async function onRequestPost({ request, env }) {
+  // Per-IP: 5 signups an hour, 20 a day. Stops the form being used to mail strangers or burn the sending quota.
+  if (!(await rateLimit(env, request, "sub-h", 5, 3600)) || !(await rateLimit(env, request, "sub-d", 20, 86400))) return tooMany();
   let b = {}; try { b = await request.json(); } catch (e) {}
   const email = String(b.email || "").trim().toLowerCase();
   if (b.hp) return Response.json({ ok: true }); // honeypot: pretend success
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 120) return Response.json({ error: "Please enter a valid email address." }, { status: 400 });
   const now = new Date().toISOString();
   let row = await env.DB.prepare("SELECT * FROM leads WHERE email=?").bind(email).first();
-  if (row && row.status === "confirmed") return Response.json({ ok: true, message: "You are already on the list. Check your inbox for the sample." });
+  if (row && row.status === "confirmed") return Response.json({ ok: true, message: "Check your inbox for the confirmation link." }); // same answer as a new signup: no way to probe who is on the list
   if (row && row.last_sent_at && Date.now() - Date.parse(row.last_sent_at) < 120000) return Response.json({ ok: true, message: "Check your inbox for the confirmation link." });
   const token = row && row.token ? row.token : crypto.randomUUID().replace(/-/g, "") + crypto.randomUUID().replace(/-/g, "").slice(0, 8);
   await env.DB.prepare("INSERT INTO leads(email,token,status,source,consent_text,created_at) VALUES(?,?,'pending',?,?,?) ON CONFLICT(email) DO UPDATE SET token=excluded.token, status=CASE WHEN status='unsubscribed' THEN 'pending' ELSE status END")

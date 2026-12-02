@@ -1,6 +1,12 @@
 // GET /api/confirm?t=<token> -> confirms the lead, adds to the Resend audience, sends the gift email (sequence A1).
 import { sendMail, resendContact, page } from "./_leads-lib.js";
-export async function onRequestGet({ request, env }) {
+// GET only shows a button. The confirmation itself needs a POST, so mail scanners and link previewers that open the link cannot confirm someone by accident.
+export async function onRequestGet({ request }) {
+  const t = new URL(request.url).searchParams.get("t") || "";
+  if (!/^[a-f0-9]{20,64}$/.test(t)) return page("Link not valid", "This confirmation link is not valid.");
+  return page("One more click", `Press the button to confirm your email and get the free sample.</p><form method="POST" action="/api/confirm?t=${t}" style="margin-top:18px"><button class="btn" type="submit" style="cursor:pointer">Yes, send me the sample</button></form><p class="subhead" style="display:none">`);
+}
+export async function onRequestPost({ request, env }) {
   const u = new URL(request.url), t = u.searchParams.get("t") || "";
   if (!/^[a-f0-9]{20,64}$/.test(t)) return page("Link not valid", "This confirmation link is not valid.");
   const row = await env.DB.prepare("SELECT * FROM leads WHERE token=?").bind(t).first();

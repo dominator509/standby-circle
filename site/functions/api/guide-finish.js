@@ -1,7 +1,11 @@
 // POST /api/guide-finish {sid} -> builds the plan JSON from the conversation. PDF is served by /api/guide-pdf.
+import { rateLimit, tooMany, readJson } from "./_rl.js";
 import { paidService, systemPrompt, MODEL } from "./_guide-lib.js";
 export async function onRequestPost({ request, env }) {
-  const { sid } = await request.json();
+  if (!(await rateLimit(env, request, "guide-finish", 6, 600))) return tooMany();
+  const body = await readJson(request);
+  if (!body) return Response.json({ error: "Bad request." }, { status: 400 });
+  const { sid } = body;
   const svc = await paidService(env, sid);
   if (!svc) return Response.json({ error: "Order not found or not paid." }, { status: 403 });
   const g = await env.DB.prepare("SELECT * FROM guide WHERE sid=?").bind(sid).first();

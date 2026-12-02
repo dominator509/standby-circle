@@ -43,7 +43,9 @@ If anything's wrong with a file, reply to this email or write hello@standbycircl
   });
   return r.ok;
 }
+import { rateLimit, tooMany } from "./_rl.js";
 export async function onRequestGet({ request, env }) {
+  if (!(await rateLimit(env, request, "order-state", 60, 60))) return tooMany();
   const u = new URL(request.url);
   const g = u.searchParams.get("g"), sid = u.searchParams.get("sid");
   let order = null;
@@ -70,8 +72,12 @@ export async function onRequestGet({ request, env }) {
 
   // Send the merged delivery email once per order.
   if (order.base_paid && order.email && !order.email_sent && (env.ALERT_RESEND_KEY || env.RESEND_API_KEY)) {
-    const ok = await sendEmail(env, order);
-    if (ok) await env.DB.prepare("UPDATE orders SET email_sent=1 WHERE order_group=?").bind(order.order_group).run();
+    // Claim first so two simultaneous page loads cannot send two emails; release if the send fails.
+    const claim = await env.DB.prepare("UPDATE orders SET email_sent=1 WHERE order_group=? AND email_sent=0").bind(order.order_group).run();
+    if (claim.meta && claim.meta.changes === 1) {
+      const ok = await sendEmail(env, order);
+      if (!ok) await env.DB.prepare("UPDATE orders SET email_sent=0 WHERE order_group=?").bind(order.order_group).run();
+    }
   }
 
   return Response.json({

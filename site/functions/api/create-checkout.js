@@ -13,9 +13,13 @@ async function stripe(env, path, data) {
   });
   return { status: r.status, json: await r.json() };
 }
+import { rateLimit, tooMany, readJson } from "./_rl.js";
 export async function onRequestPost({ request, env }) {
   try {
-    const { bump } = await request.json();
+    if (!(await rateLimit(env, request, "checkout", 15, 600))) return tooMany();
+    const body = await readJson(request);
+    if (!body) return Response.json({ error: "Bad request." }, { status: 400 });
+    const bump = body.bump === true;
     const g = crypto.randomUUID();
     const base = env.BASE_URL;
     const data = {
