@@ -203,3 +203,6 @@ footer a { color: #d3dcea; }
 .dl-btn { background: linear-gradient(180deg, #1d3a66, var(--navy)); color: #fff; text-decoration: none; font-weight: 800; font-size: 15px; padding: 12px 20px; border-radius: 10px; white-space: nowrap; box-shadow: 0 4px 12px rgba(11,28,56,.3), inset 0 1px 0 rgba(255,255,255,.2); }
 .orderline { display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px dashed var(--line); font-size: 16.5px; }
 .orderline.total { font-weight: 900; border-bottom: none; font-size: 19px; color: var(--navy); }
+
+/* Mobile: keep the hero CTA above the fold by shrinking the product mockup */
+@media (max-width: 759px) { .hero img.mock { width: auto; max-width: 70vw; max-height: 140px; margin: 0 auto 18px; } }
