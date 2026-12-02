@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Your downloads are ready - Standby Circle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;700;800;900&family=Playfair+Display:ital,wght@1,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="teststrip">TEST MODE · Stripe test checkout - no real charges</div>
+
+<section class="thanks-hero">
+  <div class="wrap">
+    <span class="eyebrow">Order confirmed</span>
+    <h1 style="font-size:clamp(28px,5vw,44px);">Your Backup Plan is <span class="hl">ready to print</span></h1>
+    <p class="subhead" style="margin-bottom:0;">Download everything below. The same links are in your receipt email, so you can come back to them any time.</p>
+  </div>
+</section>
+
+<section class="tight">
+  <div class="wrap">
+    <h2>Your downloads</h2>
+    <div id="files"></div>
+    <div class="offerbox" style="margin-top:26px;">
+      <div class="ob-head"><b>Your order</b></div>
+      <div class="ob-body" id="summary"></div>
+    </div>
+  </div>
+</section>
+
+<section class="tight" style="background:#fff;border-top:1px solid var(--line);">
+  <div class="wrap">
+    <h2>Your first action, tonight</h2>
+    <p class="lede">Choose one ordinary task, write the dates and limits, and ask one person. Record their actual answer. Leave anything unanswered on the gaps list. Twenty minutes, and the plan is real.</p>
+  </div>
+</section>
+
+<section class="tight">
+  <div class="wrap">
+    <h2 class="center">Take it further, when you're ready</h2>
+    <div class="steps" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));">
+            <div class="step"><span class="k">Keep the plan current · $49/year</span><b>Stay on top of it</b><p>Four quarterly review sequences, replacement templates and change-of-circumstance checklists. <a href="/guided.html"><b>Enroll</b></a>. Your files keep working without it.</p></div>
+    </div>
+    <p style="text-align:center;color:var(--mut);font-size:15px;margin-top:18px;">A receipt and download links were emailed to the address you used at checkout. 14-day refund on everything: <a href="mailto:hello@standbycircle.com">hello@standbycircle.com</a>.</p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    Standby Circle · Planning tools, not emergency monitoring, helper matching, medical or legal advice · Support: <a href="mailto:hello@standbycircle.com">hello@standbycircle.com</a>
+  </div>
+</footer>
+
+<script>
+(async()=>{
+ const q=new URLSearchParams(location.search);
+ const g=q.get('g')||localStorage.getItem('sc_g'), sid=q.get('sid');
+ let url='/api/order-state?'+(g?'g='+encodeURIComponent(g):'sid='+encodeURIComponent(sid||''));
+ const s=document.getElementById('summary'),f=document.getElementById('files');
+ try{
+  const d=await (await fetch(url)).json();
+  if(d.error){s.innerHTML='<p>'+d.error+'</p>';return}
+  s.innerHTML=d.items.map(i=>'<div class="orderline"><span>'+i.label+'</span><strong>$'+i.amount+'</strong></div>').join('')+'<div class="orderline total"><span>Total</span><strong>$'+d.total+'</strong></div>';
+  f.innerHTML=d.downloads.map(x=>'<div class="dl-card"><div><b>'+x.label+'</b><div class="fmt">PDF · print at home</div></div><a class="dl-btn" href="'+x.url+'">Download</a></div>').join('');
+ }catch(e){s.innerHTML='<p>Could not load your order. Your receipt email has the same links.</p>'}
+})();
+</script>
+</body></html>

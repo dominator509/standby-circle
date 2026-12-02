@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Free sample: one Request Card, filled in - Standby Circle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;700;800;900&family=Playfair+Display:ital,wght@1,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="teststrip">TEST MODE · private draft - real addresses are not emailed yet</div>
+<section class="thanks-hero">
+  <div class="wrap">
+    <span class="eyebrow">Free sample</span>
+    <h1 style="font-size:clamp(28px,5vw,44px);">One Request Card, <span class="hl">filled in</span></h1>
+    <p class="subhead" style="margin-bottom:0;">The words for asking someone to cover one task for 48 hours, plus a complete worked example. Seven pages, printable.</p>
+  </div>
+</section>
+<section class="tight">
+  <div class="wrap" style="max-width:560px;">
+    <form id="f" novalidate>
+      <label for="email" style="font-weight:700;display:block;margin-bottom:6px;">Where should I send it?</label>
+      <input id="email" type="email" autocomplete="email" required placeholder="you@example.com" style="width:100%;padding:14px;font-size:16px;border:1px solid #bbb;border-radius:8px;box-sizing:border-box;">
+      <input id="hp" type="text" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;" aria-hidden="true">
+      <button type="submit" class="btn" style="margin-top:14px;width:100%;">Send me the free sample</button>
+      <p id="msg" role="status" style="margin-top:14px;font-weight:600;"></p>
+      <p style="font-size:13px;opacity:.8;">I agree to get the free sample and occasional emails from Standby Circle. I can unsubscribe any time. You will get a confirmation email first.</p>
+      <p style="font-size:12px;opacity:.7;">Standby Circle, from DSW Enterprises, PO Box 4826, Spokane, WA 99220</p>
+    </form>
+  </div>
+</section>
+<script>
+document.getElementById('f').addEventListener('submit', async e => {
+  e.preventDefault();
+  const m = document.getElementById('msg'); m.textContent = 'Sending...';
+  try {
+    const r = await fetch('/api/subscribe', {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify({email: document.getElementById('email').value, hp: document.getElementById('hp').value})});
+    const j = await r.json(); m.textContent = j.message || j.error || (j.ok ? 'Check your inbox for the confirmation link.' : 'Something went wrong.');
+  } catch (err) { m.textContent = 'Something went wrong. Try again.'; }
+});
+</script>
+</body>
+</html>

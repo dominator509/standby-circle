@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Confirmed - Standby Circle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;700;800;900&family=Playfair+Display:ital,wght@1,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="teststrip">TEST MODE · Stripe test checkout - no real charges</div>
+<section class="thanks-hero">
+  <div class="wrap">
+    <span class="eyebrow">Confirmed</span>
+    <h1 id="h" style="font-size:clamp(28px,5vw,44px);">Checking your order...</h1>
+    <p class="subhead" id="sub" style="margin-bottom:0;"></p>
+  </div>
+</section>
+<section class="tight">
+  <div class="wrap">
+    <div id="intake" style="display:none;">
+      <h2>Tell us when you are free</h2>
+      <p class="lede">Give us a few windows that work, with your time zone. We will use them to set a time for your session.</p>
+      <label style="display:block;font-weight:700;margin:14px 0 6px;">Preferred times</label>
+      <textarea id="times" rows="3" style="width:100%;padding:10px;font:inherit;" placeholder="Example: weekdays after 5pm Pacific, or Saturday morning"></textarea>
+      <label style="display:block;font-weight:700;margin:14px 0 6px;">Anything we should know first (optional)</label>
+      <textarea id="notes" rows="3" style="width:100%;padding:10px;font:inherit;"></textarea>
+      <p style="color:var(--mut);font-size:14px;">Please do not include account numbers, passwords or medical details here.</p>
+      <button class="btn btn-block" id="send" style="margin-top:12px;">Send my availability</button>
+    </div>
+    <p id="msg" style="font-weight:700;margin-top:16px;"></p>
+  </div>
+</section>
+<footer>
+  <div class="wrap">
+    Standby Circle · Planning tools, not emergency monitoring, helper matching, medical or legal advice · Support: <a href="mailto:hello@standbycircle.com">hello@standbycircle.com</a>
+  </div>
+</footer>
+<script>
+(async()=>{
+ const sid=new URLSearchParams(location.search).get('sid')||'';
+ const h=document.getElementById('h'),sub=document.getElementById('sub'),msg=document.getElementById('msg');
+ let d;
+ for(let i=0;i<4;i++){try{const r=await fetch('/api/service-state?sid='+encodeURIComponent(sid));d=await r.json();if(d.paid)break}catch(e){}await new Promise(r=>setTimeout(r,1500))}
+ if(!d||!d.paid){h.textContent='We could not confirm this order yet';sub.textContent='If you were charged, write to hello@standbycircle.com and we will sort it out.';return}
+ if(d.offer==='annual'){h.textContent='You are enrolled in Keep It Current';sub.textContent='Your enrollment is confirmed. Your plan files keep working either way.';return}
+ location.href='/session?sid='+encodeURIComponent(sid);return;
+})();
+</script>
+</body></html>

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Guided help - Standby Circle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;700;800;900&family=Playfair+Display:ital,wght@1,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="teststrip">TEST MODE · Stripe test checkout - no real charges</div>
+<section class="thanks-hero">
+  <div class="wrap">
+    <span class="eyebrow">Guided help</span>
+    <h1 style="font-size:clamp(28px,5vw,44px);">Finish your plan with <span class="hl">a guide</span></h1>
+    <p class="subhead" style="margin-bottom:0;">Pick the option that fits. Everything has the same 14-day refund.</p>
+  </div>
+</section>
+<section class="tight">
+  <div class="wrap">
+    <div class="steps" id="offers" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr));">
+      <div class="step guided-only"><span class="k">AI-guided Plan Completion · $149</span><b>Kit plus an AI-guided session</b><p>The core kit, plus a step-by-step session with an AI assistant (not a person) that helps you finish your plan and gives you the result as a PDF.</p><button class="btn btn-block" data-offer="plan">Get Guided Plan Completion</button></div>
+      <div class="step guided-only"><span class="k">AI-guided session only · $110</span><b>Already own the kit?</b><p>The same AI-guided session (an AI assistant, not a person), for people who already have the core kit.</p><button class="btn btn-block" data-offer="session">Start the AI-guided session</button></div>
+      <div class="step"><span class="k">Keep It Current · $49/year</span><b>Stay on top of it</b><p>Four quarterly review sequences, replacement templates and change-of-circumstance checklists. Cancel any time.</p><button class="btn btn-block" data-offer="annual">Enroll for $49/year</button></div>
+    </div>
+    <p id="err" style="text-align:center;color:#b00020;font-weight:700;margin-top:16px;"></p>
+  </div>
+</section>
+<footer>
+  <div class="wrap">
+    Standby Circle · Planning tools, not emergency monitoring, helper matching, medical or legal advice · Support: <a href="mailto:hello@standbycircle.com">hello@standbycircle.com</a>
+  </div>
+</footer>
+<script>
+const PV=new URLSearchParams(location.search).get("preview")||"";if(!PV)document.querySelectorAll(".guided-only").forEach(e=>e.style.display="none");
+document.querySelectorAll('[data-offer]').forEach(b=>b.onclick=async()=>{
+ const t=b.textContent;b.disabled=true;b.textContent='One moment...';
+ try{const r=await fetch('/api/create-service-checkout',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({offer:b.dataset.offer,preview:PV})});
+  const d=await r.json();if(d.url){location.href=d.url}else{document.getElementById('err').textContent=d.error||'Something went wrong. Try again.';b.disabled=false;b.textContent=t}
+ }catch(e){document.getElementById('err').textContent='Network error. Try again.';b.disabled=false;b.textContent=t}
+});
+</script>
+</body></html>
