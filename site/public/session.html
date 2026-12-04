@@ -26,7 +26,7 @@
       <h2>Quick intake</h2>
       <p class="lede">Ordinary tasks only. Never type codes, passwords, PINs or where a key is kept.</p>
       <label style="display:block;font-weight:700;margin:14px 0 6px;">Two or three everyday tasks you would want covered</label>
-      <textarea id="tasks" rows="3" style="width:100%;padding:10px;font:inherit;" placeholder="Example: feed the cat, water the plants, bring in the mail"></textarea>
+      <textarea id="tasks" aria-label="Tasks for the sitter" rows="3" style="width:100%;padding:10px;font:inherit;" placeholder="Example: feed the cat, water the plants, bring in the mail"></textarea>
       <label style="display:block;font-weight:700;margin:14px 0 6px;">Who you might ask (first names are enough)</label>
       <textarea id="helpers" rows="2" style="width:100%;padding:10px;font:inherit;"></textarea>
       <label style="display:block;font-weight:700;margin:14px 0 6px;">Anything you are unsure how to ask for (optional)</label>
@@ -37,7 +37,7 @@
     <div id="chat" style="display:none;">
       <div id="log" style="border:1px solid var(--line);border-radius:10px;padding:14px;min-height:220px;max-height:420px;overflow:auto;background:#fff;"></div>
       <div style="display:flex;gap:8px;margin-top:10px;">
-        <input id="in" style="flex:1;padding:12px;font:inherit;" placeholder="Type your answer" maxlength="800">
+        <input id="in" aria-label="Your answer" style="flex:1;padding:12px;font:inherit;" placeholder="Type your answer" maxlength="800">
         <button class="btn" id="send" style="padding:12px 20px;">Send</button>
       </div>
       <p style="color:var(--mut);font-size:14px;">AI guide. Do not share codes, passwords, PINs or key locations.</p>
