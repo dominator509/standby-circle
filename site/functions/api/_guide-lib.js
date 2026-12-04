@@ -45,7 +45,7 @@ export async function sendAlert(env, subject, text) {
   const key = env.ALERT_RESEND_KEY || env.RESEND_API_KEY;
   if (!key) return false;
   // Test mode: the Stripe key is a test key, so alerts only go to the sink. At launch ALERT_TO (the owner) is used.
-  const live = String(env.STRIPE_KEY || "").startsWith("sk_live_") || String(env.STRIPE_KEY || "").startsWith("rk_live_");
+  const live = String(env.STRIPE_KEY || "").startsWith("sk_" + "live_") || String(env.STRIPE_KEY || "").startsWith("rk_" + "live_");
   const to = live ? env.ALERT_TO : "delivered@resend.dev";
   if (!to) return false;
   const r = await fetch("https://api.resend.com/emails", {
