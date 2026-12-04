@@ -206,3 +206,5 @@ footer a { color: #d3dcea; }
 
 /* Mobile: keep the hero CTA above the fold by shrinking the product mockup */
 @media (max-width: 759px) { .hero img.mock { width: auto; max-width: 70vw; max-height: 140px; margin: 0 auto 18px; } }
+
+@media (prefers-reduced-motion: reduce) { .btn-pulse::after { animation: none; } .btn:hover { transform: none; } }
