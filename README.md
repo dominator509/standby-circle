@@ -1,13 +1,15 @@
 # Standby Circle (funnel site)
 
 Static pages plus Cloudflare Pages Functions for the Standby Circle sales funnel.
-Test mode only. Staging is noindex. No live keys live in this repo.
+Staging is informational and is kept out of search indexes. Do not put live
+credentials in this repository.
 
 - `site/public` static pages
 - `site/functions` API routes and the Stripe webhook
-- `site/launch-seo` files that are only copied in at go-live
+- `site/schema.sql` D1 schema
 
-Run the static link and asset check locally: `python3 scripts/check-static-links.py`.
+See [Contributing](CONTRIBUTING.md) for the local quickstart, test scope, and
+owner handoff.
 
 ## Staging scope
 
@@ -19,18 +21,30 @@ links remain separate from signup.
 ### Seed kit PDFs during a rebuild
 
 The temporary staging file-loader route has been retired. Seed approved PDFs
-through D1 administration, not through a Pages URL. Start with an initialized
-local D1 database. Use `scripts/seed-kit-pdf.py` to generate a SQL file outside
-this repository; it accepts the `core-standard` and `core-large` record names.
-Keep that SQL private: it contains the PDF bytes.
+through D1 administration, not through a Pages URL. For a local rebuild, run the
+[quickstart](CONTRIBUTING.md#run-staging-locally) first to initialize the disposable
+`DB` binding. In a second terminal, set `repo` to your checkout and `sandbox` to
+the local project path printed by the quickstart. Do not use production data.
+The seed script accepts `core-standard` and `core-large`. The generated SQL
+contains the PDF bytes: keep it private and out of this repository.
 
 ```sh
-umask 077
-python3 scripts/seed-kit-pdf.py core-standard /path/to/approved.pdf > /tmp/standby-core-standard.sql
-npx wrangler d1 execute YOUR_D1_BINDING --local --file=/tmp/standby-core-standard.sql
-npx wrangler d1 execute YOUR_D1_BINDING --local --command="SELECT name, length(data) AS bytes FROM files WHERE name='core-standard'"
+repo=/absolute/path/to/standby-circle
+sandbox=/absolute/path/printed/by/the/quickstart
+(
+  set -e
+  umask 077
+  seed_sql=$(mktemp "${TMPDIR:-/tmp}/standby-circle-seed.XXXXXX")
+  trap 'rm -f -- "$seed_sql"' EXIT
+  python3 "$repo/scripts/seed-kit-pdf.py" core-standard /path/to/approved.pdf > "$seed_sql"
+  cd "$sandbox"
+  npx --yes wrangler@4.176.0 d1 execute DB --local --file "$seed_sql"
+  npx --yes wrangler@4.176.0 d1 execute DB --local \
+    --command="SELECT name, length(data) AS bytes FROM files WHERE name='core-standard'"
+)
 ```
 
-Check the byte count against the approved file, then discard the temporary SQL.
+Check the byte count against the approved file. The command deletes the
+temporary SQL.
 Only the deployment owner should repeat the verified procedure against the
 intended deployment database. This does not publish the PDFs or enable checkout.
