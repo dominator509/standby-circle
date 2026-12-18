@@ -32,15 +32,16 @@ npx --yes wrangler@4.176.0 d1 execute DB --local --file schema.sql
 npx --yes wrangler@4.176.0 pages dev public --ip 127.0.0.1 --port 8788
 ```
 
-Open <http://127.0.0.1:8788/>. In another terminal, check the Ask Pack placeholder
-and one disabled API route:
+Open <http://127.0.0.1:8788/>. In another terminal, check the Ask Pack handoff to
+Payhip and one disabled API route:
 
 ```sh
 curl -fsS http://127.0.0.1:8788/free-sample
 curl -sSi -X POST http://127.0.0.1:8788/api/subscribe
 ```
 
-The first response has no form or download. The second is `404 Not Found`.
+The first response has a Payhip listing link, with no local form or PDF. The
+second is `404 Not Found`.
 For changes to the source checkout, stop Wrangler and start a fresh copy. Stop
 with Ctrl+C when you finish, then discard the temporary directory printed at
 startup. If the port is already in use, choose another loopback port and use
@@ -75,8 +76,8 @@ quickstart deliberately has no Stripe, Resend, or AI bindings.
   and API level. Existing unsubscribe links still allow people to opt out; they
   do not enable signup.
 - Core-kit checkout stays unavailable, and the draft stays out of the deployed
-  output. Keep the Ask Pack placeholder until the exact asset is approved. Do
-  not add unapproved PDFs, draft sales pages, or staging-only data to the deployed output.
+  output. The free Ask Pack stays on its approved Payhip listing. Do not add the
+  Ask Pack PDF, draft sales pages, or staging-only data to the deployed output.
 - Keep `noindex` and the staging `robots.txt` block. Neither is an access control
   or permission to publish draft files.
 
