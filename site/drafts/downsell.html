@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Before you go - Standby Circle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;700;800;900&family=Playfair+Display:ital,wght@1,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body class="offerpage">
+<div class="teststrip">TEST MODE · Stripe test checkout - no real charges</div>
+
+<section class="offer-hero">
+  <div class="wrap">
+    <span class="wait">Before you go</span>
+    <h1 style="font-size:clamp(26px,5vw,40px);margin-top:14px;">Want the <span class="hl">fastest possible start</span> for $19?</h1>
+  </div>
+</section>
+
+<section class="offer-body">
+  <div class="wrap" style="max-width:860px;">
+    <div class="product-card" style="margin-top:36px;">
+      <img src="/assets/book-sheets.png" alt="Circle Starter Sheets cover" width="300" height="421">
+      <div>
+        <h2 style="font-size:clamp(22px,3.6vw,30px);">Add the Circle Starter Sheets - one click, $19</h2>
+        <p>No full pack. Just the four worksheets that get a plan on paper <b>tonight</b>: fill them in, snap a photo, share it with your person tomorrow.</p>
+        <ul class="checklist">
+          <li><b>The one-page task map</b> - the shortest version of the Backup Map, done in twenty minutes.</li>
+          <li><b>The first-ask card</b> - one request, one person, the words printed for you.</li>
+          <li><b>The answer record</b> - what they said, including the limits, so it's written down once.</li>
+          <li><b>The gap strip</b> - what's still uncovered, in plain sight, so it can't hide.</li>
+        </ul>
+        <p style="color:var(--mut);font-size:15.5px;">Everything here is also inside the full kit you just bought - these sheets are the stripped-down, start-tonight version. If you'd rather work through the full workbook at your own pace, you already own it.</p>
+        <button class="btn btn-pulse" id="yes" style="width:100%;">Yes, add the Starter Sheets for $19<small>One click, same card · 14-day refund</small></button>
+        <a class="decline quiet" href="#">No thanks, finish with what I selected</a>
+      </div>
+    </div>
+    <div style="text-align:center;margin:40px 0 10px;">
+      <p style="font-weight:800;letter-spacing:.14em;font-size:12.5px;text-transform:uppercase;color:var(--amber-d);margin-bottom:16px;">A real page from the sheets</p>
+      <img src="/assets/sheets-inside.png" alt="A real worksheet page from the Circle Starter Sheets" style="max-width:420px;width:100%;height:auto;margin:0 auto;" width="420" height="544">
+      <p style="color:var(--mut);font-size:15px;margin-top:14px;max-width:46ch;margin-left:auto;margin-right:auto;">One page, one agreement, filled in with a pen. This is what lands in your download.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    Standby Circle · Planning tools, not emergency monitoring, helper matching, medical or legal advice · Support: <a href="mailto:hello@standbycircle.com">hello@standbycircle.com</a>
+  </div>
+</footer>
+
+<script>
+const sid=new URLSearchParams(location.search).get('sid');document.querySelector('.quiet').href='/thanks.html?sid='+encodeURIComponent(sid||'');
+document.getElementById('yes').onclick=async()=>{
+ const b=document.getElementById('yes');b.disabled=true;b.textContent='Adding to your order...';
+ try{
+  const r=await fetch('/api/accept-offer',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({sid,step:'downsell'})});
+  const d=await r.json();
+  if(d.ok&&d.next){location.href=d.next}else if(d.next){b.textContent=(d.error||'Not added - you were not charged.')+' Continue to your downloads.';b.disabled=false;b.onclick=()=>location.href=d.next}else{b.textContent=d.error||'Something went wrong - try again';b.disabled=false}
+ }catch(e){b.textContent='Network error - try again';b.disabled=false}
+};
+</script>
+</body></html>

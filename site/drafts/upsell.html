@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>One more step - Standby Circle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;700;800;900&family=Playfair+Display:ital,wght@1,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body class="offerpage">
+<div class="teststrip">TEST MODE · Stripe test checkout - no real charges</div>
+
+<section class="offer-hero">
+  <div class="wrap">
+    <span class="wait">Wait - your order isn't complete yet</span>
+    <h1 style="font-size:clamp(26px,5vw,40px);margin-top:14px;">Your plan covers <span class="hl">you</span>. Does it cover the people helping you?</h1>
+  </div>
+</section>
+
+<section class="offer-body">
+  <div class="wrap" style="max-width:860px;">
+    <div class="product-card" style="margin-top:36px;">
+      <img src="/assets/book-family.png" alt="Family and Friends Circle pack cover" width="300" height="421">
+      <div>
+        <h2 style="font-size:clamp(22px,3.6vw,30px);">Add the Family &amp; Friends Circle pack - one click, $60</h2>
+        <p>The core kit builds <b>your</b> backup plan. The Circle pack turns it into a plan <b>everyone in it can see and follow</b>, without a single group-text meltdown.</p>
+        <ul class="checklist">
+          <li><b>Shared-task board</b> - every covered task in one place, so two people don't both buy dog food and nobody picks up the prescription.</li>
+          <li><b>Reply and limit records</b> - who said yes, who said "yes, but", and exactly what those limits are, written down once.</li>
+          <li><b>Handoff card</b> - if your first person can't do it, the next person gets the full picture in two minutes.</li>
+          <li><b>Dependency check</b> - the tasks that block other tasks, surfaced before they become the problem.</li>
+        </ul>
+        <div class="value-pills"><span class="pill">Standard + large-type PDF</span><span class="pill">Same 14-day refund</span><span class="pill">Added to today's order</span></div>
+        <button class="btn btn-pulse" id="yes" style="width:100%;">Yes, add the Family &amp; Friends pack for $60<small>One click · added to today's order · 14-day refund</small></button>
+        <a class="decline quiet" href="#">No thanks, keep my core kit</a>
+      </div>
+    </div>
+    <div style="text-align:center;margin:40px 0 10px;">
+      <p style="font-weight:800;letter-spacing:.14em;font-size:12.5px;text-transform:uppercase;color:var(--amber-d);margin-bottom:16px;">A real page from the pack</p>
+      <img src="/assets/family-inside.png" alt="Worked example page from the Family and Friends Circle pack" style="max-width:420px;width:100%;height:auto;margin:0 auto;" width="420" height="544">
+      <p style="color:var(--mut);font-size:15px;margin-top:14px;max-width:46ch;margin-left:auto;margin-right:auto;">Every scenario worked end to end, so nobody in your circle guesses what a page means.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    Standby Circle · Planning tools, not emergency monitoring, helper matching, medical or legal advice · Support: <a href="mailto:hello@standbycircle.com">hello@standbycircle.com</a>
+  </div>
+</footer>
+
+<script>
+const sid=new URLSearchParams(location.search).get('sid');document.querySelector('.quiet').href='/downsell.html?sid='+encodeURIComponent(sid||'');
+document.getElementById('yes').onclick=async()=>{
+ const b=document.getElementById('yes');b.disabled=true;b.textContent='Adding to your order...';
+ try{
+  const r=await fetch('/api/accept-offer',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({sid,step:'upsell'})});
+  const d=await r.json();
+  if(d.ok&&d.next){location.href=d.next}else if(d.next){b.textContent=(d.error||'Not added - you were not charged.')+' Continue to your downloads.';b.disabled=false;b.onclick=()=>location.href=d.next}else{b.textContent=d.error||'Something went wrong - try again';b.disabled=false}
+ }catch(e){b.textContent='Network error - try again';b.disabled=false}
+};
+</script>
+</body></html>
