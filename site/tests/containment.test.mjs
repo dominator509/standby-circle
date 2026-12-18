@@ -34,12 +34,17 @@ for (const route of routes) {
 test("static output keeps the scope and staging settings", async () => {
   const root = new URL("../public/", import.meta.url);
   const entries = await readdir(root);
+  assert.ok((await readdir(root, { recursive: true })).every(name => !/\.pdf$/i.test(name)));
   const html = entries.filter(entry => entry.endsWith(".html")).sort();
   assert.deepEqual(html, ["404.html", "free-sample.html", "index.html"]);
   for (const filename of html) {
     const page = await readFile(new URL(filename, root), "utf8");
     assert.match(page, /name="robots" content="noindex/);
     assert.doesNotMatch(page, /<form|<script|\/api\/|\.pdf|checkout|\$\d|guided\.html/i);
+    if (filename !== "404.html") {
+      const external = [...page.matchAll(/href="(https?:\/\/[^"]+)"/g)].map(([, href]) => href);
+      assert.deepEqual(external, ["https://payhip.com/b/IGqD9"]);
+    }
   }
   assert.match(await readFile(new URL("robots.txt", root), "utf8"), /Disallow: \//);
   for (const file of ["assets/", "free/standby-request-card-sample.pdf", "live-alone-backup-plan.html"]) {
