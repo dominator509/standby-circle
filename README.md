@@ -13,10 +13,11 @@ owner handoff.
 
 ## Staging scope
 
-Staging is informational. The draft kit and candidate Ask Pack asset are not
-in the public output. Checkout, offers, email signup, guided AI and subscriptions
-are unavailable. Draft files are not private storage. Existing email opt-out
-links remain separate from signup.
+Staging links to the free Ask Pack on Payhip; its PDF is not in the repository
+or the public output. The draft kit stays out of the public output. Checkout,
+offers, email signup, guided AI and subscriptions are unavailable on this site.
+Draft files are not private storage. Existing email opt-out links remain separate
+from signup.
 
 ### Seed kit PDFs during a rebuild
 
