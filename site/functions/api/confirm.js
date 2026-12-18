@@ -1,6 +1,8 @@
+import { enabled, unavailable } from "./_launch.js";
 // GET /api/confirm?t=<token> -> confirms the lead, adds to the Resend audience, sends the gift email (sequence A1).
 import { sendMail, resendContact, page } from "./_leads-lib.js";
 export async function onRequestGet({ request, env }) {
+  if (!enabled.signup) return unavailable();
   const u = new URL(request.url), t = u.searchParams.get("t") || "";
   if (!/^[a-f0-9]{20,64}$/.test(t)) return page("Link not valid", "This confirmation link is not valid.");
   const row = await env.DB.prepare("SELECT * FROM leads WHERE token=?").bind(t).first();
@@ -18,3 +20,5 @@ export async function onRequestGet({ request, env }) {
   }
   return page("You are in", "Thanks for confirming. The sample is on its way to your inbox. Check spam if you do not see it in a few minutes.");
 }
+
+export const onRequest = unavailable;

@@ -1,6 +1,8 @@
+import { enabled, unavailable } from "./_launch.js";
 // POST /api/guide-intake {sid, tasks, helpers, unsure, ack}
 import { paidService, looksSecret, sendAlert } from "./_guide-lib.js";
 export async function onRequestPost({ request, env }) {
+  if (!enabled.guided) return unavailable();
   const b = await request.json();
   const svc = await paidService(env, b.sid);
   if (!svc) return Response.json({ error: "Order not found or not paid." }, { status: 403 });
@@ -20,3 +22,5 @@ export async function onRequestPost({ request, env }) {
   }
   return Response.json({ ok: true });
 }
+
+export const onRequest = unavailable;

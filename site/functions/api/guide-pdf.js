@@ -1,6 +1,8 @@
+import { enabled, unavailable } from "./_launch.js";
 // GET /api/guide-pdf?sid=... -> the buyer's finished plan as a PDF.
 import { paidService, makePdf } from "./_guide-lib.js";
 export async function onRequestGet({ request, env }) {
+  if (!enabled.guided) return unavailable();
   const sid = new URL(request.url).searchParams.get("sid") || "";
   const svc = await paidService(env, sid);
   if (!svc) return new Response("Order not found or not paid.", { status: 403 });
@@ -17,3 +19,5 @@ export async function onRequestGet({ request, env }) {
   ]);
   return new Response(pdf, { headers: { "content-type": "application/pdf", "content-disposition": 'attachment; filename="my-48-hour-backup-plan.pdf"', "cache-control": "private, no-store" } });
 }
+
+export const onRequest = unavailable;
