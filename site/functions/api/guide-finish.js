@@ -1,6 +1,8 @@
+import { enabled, unavailable } from "./_launch.js";
 // POST /api/guide-finish {sid} -> builds the plan JSON from the conversation. PDF is served by /api/guide-pdf.
 import { paidService, systemPrompt, MODEL } from "./_guide-lib.js";
 export async function onRequestPost({ request, env }) {
+  if (!enabled.guided) return unavailable();
   const { sid } = await request.json();
   const svc = await paidService(env, sid);
   if (!svc) return Response.json({ error: "Order not found or not paid." }, { status: 403 });
@@ -28,3 +30,5 @@ export async function onRequestPost({ request, env }) {
   await env.DB.prepare("UPDATE guide SET plan=?, updated_at=? WHERE sid=?").bind(JSON.stringify(plan), new Date().toISOString(), sid).run();
   return Response.json({ ok: true });
 }
+
+export const onRequest = unavailable;

@@ -1,3 +1,4 @@
+import { enabled, unavailable } from "./_launch.js";
 // POST /api/create-service-checkout {offer: "plan"|"session"|"annual"} -> {url}
 // Test mode. Guided Plan $149 and session $110 are one-time; Keep It Current is $49/year.
 const OFFERS = {
@@ -6,6 +7,7 @@ const OFFERS = {
   annual:  { price: "price_1UgGUPL2vjIEnjI5MYYpIwVR", mode: "subscription" },
 };
 export async function onRequestPost({ request, env }) {
+  if (!enabled.guided || !enabled.subscriptions) return unavailable();
   try {
     const { offer, preview } = await request.json();
     if ((offer === "plan" || offer === "session") && !(env.GUIDED_PREVIEW_KEY && preview === env.GUIDED_PREVIEW_KEY) && env.GUIDED_ENABLED !== "1") return Response.json({ error: "Not available yet." }, { status: 403 });
@@ -33,3 +35,5 @@ export async function onRequestPost({ request, env }) {
     return Response.json({ error: "Checkout could not be started." }, { status: 500 });
   }
 }
+
+export const onRequest = unavailable;

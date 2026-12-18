@@ -1,3 +1,4 @@
+import { enabled, unavailable } from "./_launch.js";
 // POST /api/accept-offer {sid, step: "upsell"|"downsell"}
 // One-click off-session charge using the card saved by the base checkout.
 const OFFER = {
@@ -14,6 +15,7 @@ async function stripeCall(env, method, path, data) {
   return { status: r.status, json: await r.json() };
 }
 export async function onRequestPost({ request, env }) {
+  if (!enabled.offers) return unavailable();
   try {
     const { sid, step } = await request.json();
     const offer = OFFER[step];
@@ -46,3 +48,5 @@ export async function onRequestPost({ request, env }) {
     return Response.json({ error: "Something went wrong. You were not charged for this offer." }, { status: 500 });
   }
 }
+
+export const onRequest = unavailable;

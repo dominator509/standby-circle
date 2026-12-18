@@ -1,6 +1,8 @@
+import { enabled, unavailable } from "./_launch.js";
 // POST /api/subscribe {email, hp} -> double opt-in: stores a pending lead and emails a confirm link.
 import { sendMail, canSend, CONSENT_TEXT } from "./_leads-lib.js";
 export async function onRequestPost({ request, env }) {
+  if (!enabled.signup) return unavailable();
   let b = {}; try { b = await request.json(); } catch (e) {}
   const email = String(b.email || "").trim().toLowerCase();
   if (b.hp) return Response.json({ ok: true }); // honeypot: pretend success
@@ -21,3 +23,5 @@ export async function onRequestPost({ request, env }) {
   if (ok) await env.DB.prepare("UPDATE leads SET last_sent_at=? WHERE email=?").bind(now, email).run();
   return Response.json(ok ? { ok: true, message: "Check your inbox for the confirmation link." } : { error: "Could not send the email. Try again in a moment." }, { status: ok ? 200 : 502 });
 }
+
+export const onRequest = unavailable;
